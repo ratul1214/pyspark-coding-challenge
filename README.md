@@ -71,63 +71,14 @@ pip install pyspark pytest
 
 ```
 
-Load your raw data as DataFrames and pass them to the pipeline functions:
+## Model Training
 
+The final dataset is designed for supervised learning in PyTorch:
 
-from src.pipeline import build_training_inputs
+Features: impression_item, aggregated past actions.
 
-data = {
-    "impressions": impressions_df,
-    "clicks": clicks_df,
-    "addcarts": addcarts_df,
-    "orders": orders_df
-}
+Label: impression_is_order.
 
-training_df = build_training_inputs(data, max_actions=1000)
-
-Running Tests
-To validate the pipeline locally using Pytest:
-
-bash
-Copy
-pytest tests/test_pipeline.py
-Tests cover:
-
-Padding sequences correctly
-
-Generating the most recent 1000 actions
-
-Unifying clicks, add-to-cart, and orders
-
-Producing training data from impressions and actions
-
-Performance Notes
-PySpark transformations are lazy and distributed, optimized for large-scale data.
-
-Actions are filtered per customer and per date, minimizing unnecessary joins.
-
-Sequence padding and exploding impressions are vectorized for GPU-ready training inputs.
-
-Notes for Data Scientists
-Each impression row corresponds to a single training example.
-
-actions and action_types sequences are aligned with the impression, allowing the model to learn from recent customer behavior.
-
-The training pipeline can be run daily, generating updated sequences for each customer dynamically.
-
-yaml
-Copy
-
+This allows the model to learn which items a customer is most likely to purchase, enabling generation of personalized carousel recommendations.
 ---
 
-If you want, I can **also write a more concise, “one-page” version** specifically tailored for your GitHub repo so it looks professional and clean for external viewers.  
-
-Do you want me to do that?
-
-
-
-
-
-
-
-Ask ChatGPT
