@@ -1,17 +1,18 @@
 # Transformer Model Training Pipeline
 
 ## Overview
-This repository contains a PySpark-based pipeline to prepare training input data for a transformer model.  
-The base dataset consists of daily impression sequences shown to users in the "Our choices for you" carousel.  
-Each impression is exploded into individual training examples with corresponding historical actions, including clicks, add-to-carts, and previous orders.
+This project implements a data processing pipeline to prepare training data for a recommendation model that powers the "Our choices for you" carousel on the Home page.
+The input data comes from four sources:
 
-The pipeline performs the following steps:
+Impressions: Items shown to each customer per day.
 
-1. Loads raw impressions, clicks, add-to-cart, and previous orders data.
-2. Unifies all customer actions into a single sequence per customer, sorted by timestamp in descending order.
-3. Pads action sequences to a fixed maximum length (e.g., 1000) to ensure uniform input shapes.
-4. Explodes impression arrays so that each impression becomes a single row with its associated customer action history.
-5. Produces a training dataset compatible with PyTorch transformer models.
+Clicks: Items clicked by the customer.
+
+Add-to-Carts: Items added to cart by the customer.
+
+Orders: Items purchased by the customer.
+
+The pipeline produces a final training dataset suitable for PyTorch model training.
 
 ---
 
@@ -32,16 +33,32 @@ The pipeline performs the following steps:
 
 ## Training Input Structure
 
-Each row of the final training data contains:
+The pipeline expands, cleans, and aggregates the raw data into one row per impression item, enriched with user actions.
+Final schema:
 
-- **impression_id**: Unique ID for the impression
-- **customer_id**: Customer identifier
-- **item_id**: Item shown in the impression
-- **is_order**: Target label (1 if ordered, 0 otherwise)
-- **actions**: Last 1000 customer actions (item IDs), padded with 0s if fewer
-- **action_types**: Corresponding types for each action (1=click, 2=add-to-cart, 3=previous order, 0=padding)
+dt, ranking_id, customer_id, impression_item, impression_is_order,
+actions_len, actions_1000_str, action_types_1000_str
 
-> The pipeline ensures no data leakage: only actions **before the impression date** are included.
+
+dt: Date of impression.
+
+ranking_id: Identifier for the daily carousel ranking.
+
+customer_id: Unique customer ID.
+
+impression_item: Item ID shown to the customer.
+
+impression_is_order: Boolean, whether this item was purchased.
+
+actions_len: Number of actions taken by the user that day.
+
+actions_1000_str: Comma-separated string of item IDs interacted with.
+
+action_types_1000_str: Comma-separated string of action types (1 = click, 2 = add-to-cart, 3 = order).
+
+Example row:
+
+2024-10-07,rank_216,8,166,false,5,"102,47,177,131,146","2,1,1,1,2"
 
 ---
 
